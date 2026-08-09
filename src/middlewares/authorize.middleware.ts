@@ -1,7 +1,7 @@
 import type { Response, NextFunction } from 'express';
 
 import type { AuthRequest } from '../models/auth.model';
-import prisma from '../lib/prisma';
+import prisma from '../prisma';
 import { AppError } from '../utils/AppError';
 
 export const authorize =
