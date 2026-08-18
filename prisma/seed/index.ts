@@ -3,12 +3,16 @@ import { PrismaClient } from '../../src/generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcrypt';
 
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL!,
+});
+
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log('🌱 Mulai melakukan seeding data...');
 
+  // USER ADMIN
   const passwordHash = await bcrypt.hash('admin123', 10);
 
   const admin = await prisma.users.upsert({
@@ -17,7 +21,7 @@ async function main() {
     },
     update: {},
     create: {
-      name: 'Admin WMS',
+      name: 'Administrator',
       email: 'admin@wms.com',
       password: passwordHash,
       role: 'ADMIN',
@@ -25,6 +29,7 @@ async function main() {
     },
   });
 
+  // CATEGORIES
   const elektronik = await prisma.categories.upsert({
     where: {
       name: 'Elektronik',
@@ -32,7 +37,7 @@ async function main() {
     update: {},
     create: {
       name: 'Elektronik',
-      description: 'Produk elektronik',
+      description: 'Kategori barang elektronik',
     },
   });
 
@@ -43,7 +48,7 @@ async function main() {
     update: {},
     create: {
       name: 'Furniture',
-      description: 'Perabotan kantor',
+      description: 'Kategori furniture',
     },
   });
 
@@ -54,10 +59,11 @@ async function main() {
     update: {},
     create: {
       name: 'ATK',
-      description: 'Alat tulis kantor',
+      description: 'Alat Tulis Kantor',
     },
   });
 
+  // LOCATIONS
   const rakA1 = await prisma.locations.upsert({
     where: {
       code: 'A1',
@@ -91,88 +97,65 @@ async function main() {
     },
   });
 
-  await prisma.products.upsert({
-    where: {
-      sku: 'ELK-001',
-    },
-    update: {},
-    create: {
-      name: 'Laptop',
-      sku: 'ELK-001',
-      description: 'Laptop untuk kebutuhan kantor',
-      stock: 10,
-      minimumStock: 2,
-      categoryId: elektronik.id,
-      locationId: rakA1.id,
-    },
+  // PRODUCTS
+  await prisma.products.createMany({
+    data: [
+      {
+        name: 'Laptop ASUS',
+        sku: 'SKU001',
+        description: 'Laptop ASUS Core i7',
+        stock: 15,
+        minimumStock: 5,
+        categoryId: elektronik.id,
+        locationId: rakA1.id,
+      },
+      {
+        name: 'Mouse Logitech',
+        sku: 'SKU002',
+        description: 'Mouse Wireless',
+        stock: 30,
+        minimumStock: 10,
+        categoryId: elektronik.id,
+        locationId: rakA1.id,
+      },
+      {
+        name: 'Meja Kantor',
+        sku: 'SKU003',
+        description: 'Meja kerja',
+        stock: 10,
+        minimumStock: 3,
+        categoryId: furniture.id,
+        locationId: gudangB1.id,
+      },
+      {
+        name: 'Kursi Kantor',
+        sku: 'SKU004',
+        description: 'Kursi ergonomis',
+        stock: 12,
+        minimumStock: 4,
+        categoryId: furniture.id,
+        locationId: rakA2.id,
+      },
+      {
+        name: 'Pulpen Pilot',
+        sku: 'SKU005',
+        description: 'Pulpen tinta hitam',
+        stock: 100,
+        minimumStock: 20,
+        categoryId: atk.id,
+        locationId: rakA2.id,
+      },
+    ],
+    skipDuplicates: true,
   });
 
-  await prisma.products.upsert({
-    where: {
-      sku: 'ELK-002',
-    },
-    update: {},
-    create: {
-      name: 'Keyboard',
-      sku: 'ELK-002',
-      description: 'Keyboard untuk komputer',
-      stock: 20,
-      minimumStock: 5,
-      categoryId: elektronik.id,
-      locationId: rakA1.id,
-    },
+  console.log('✅ Seed berhasil!');
+  console.log({
+    admin: admin.email,
+    categories: 3,
+    locations: 3,
+    products: 5,
   });
-
-  await prisma.products.upsert({
-    where: {
-      sku: 'FUR-001',
-    },
-    update: {},
-    create: {
-      name: 'Meja Kantor',
-      sku: 'FUR-001',
-      description: 'Meja untuk kebutuhan kantor',
-      stock: 5,
-      minimumStock: 1,
-      categoryId: furniture.id,
-      locationId: rakA2.id,
-    },
-  });
-
-  await prisma.products.upsert({
-    where: {
-      sku: 'FUR-002',
-    },
-    update: {},
-    create: {
-      name: 'Kursi Kantor',
-      sku: 'FUR-002',
-      description: 'Kursi untuk kebutuhan kantor',
-      stock: 10,
-      minimumStock: 2,
-      categoryId: furniture.id,
-      locationId: gudangB1.id,
-    },
-  });
-
-  await prisma.products.upsert({
-    where: {
-      sku: 'ATK-001',
-    },
-    update: {},
-    create: {
-      name: 'Buku Tulis',
-      sku: 'ATK-001',
-      description: 'Buku tulis untuk kebutuhan kantor',
-      stock: 50,
-      minimumStock: 10,
-      categoryId: atk.id,
-      locationId: rakA2.id,
-    },
-  });
-
-  console.log('✅ Seeding selesai! Data yang dibuat:');
-  console.log('Admin:', admin.email);
 }
 
 main()

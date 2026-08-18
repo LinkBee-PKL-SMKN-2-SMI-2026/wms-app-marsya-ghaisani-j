@@ -1,8 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -13,80 +11,71 @@ datasource db {
 }
 
 model Users {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  password  String
-  role      Role     @default(STAFF)
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  password     String
+  role         Role     @default(STAFF)
+  isActive     Boolean  @default(true)
+  refreshToken String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  stockMovements  Stock_Movements[]
-  activityLogs    Activity_Logs[]
-}
-
-enum Role {
-  ADMIN
-  STAFF
+  stockMovements Stock_Movements[]
+  activityLogs   Activity_Logs[]
 }
 
 model Categories {
-  id          String   @id @default(uuid())
-  name        String   @unique
+  id          String     @id @default(uuid())
+  name        String     @unique
   description String?
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
   products Products[]
 }
 
 model Locations {
-  id        String   @id @default(uuid())
-  name      String   @unique
-  code      String   @unique
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id        String     @id @default(uuid())
+  name      String     @unique
+  code      String     @unique
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 
   products Products[]
 }
 
 model Products {
-  id          String   @id @default(uuid())
-  name        String
-  sku         String   @unique
-  description String?
-  stock       Int      @default(0)
-  minimumStock Int     @default(10)
-  isActive    Boolean  @default(true)
-  categoryId  String
-  locationId  String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           String   @id @default(uuid())
+  name         String
+  sku          String   @unique
+  description  String?
+  stock        Int      @default(0)
+  minimumStock Int      @default(10)
+  isActive     Boolean  @default(true)
+  categoryId   String
+  locationId   String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  category      Categories       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  location      Locations        @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  category       Categories        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  location       Locations         @relation(fields: [locationId], references: [id], onDelete: Restrict)
   stockMovements Stock_Movements[]
 }
 
 model Stock_Movements {
-  id          String           @id @default(uuid())
-  type        MovementType
-  quantity    Int
-  notes       String?
-  userId      String
-  productId   String
-  createdAt   DateTime         @default(now())
+  id        String       @id @default(uuid())
+  type      MovementType
+  quantity  Int
+  notes     String?
+  userId    String
+  productId String
+  createdAt DateTime     @default(now())
 
   user    Users    @relation(fields: [userId], references: [id], onDelete: Restrict)
   product Products @relation(fields: [productId], references: [id], onDelete: Restrict)
-}
-
-enum MovementType {
-  INBOUND
-  OUTBOUND
 }
 
 model Activity_Logs {
@@ -99,4 +88,14 @@ model Activity_Logs {
   createdAt DateTime @default(now())
 
   user Users @relation(fields: [userId], references: [id], onDelete: Restrict)
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum MovementType {
+  INBOUND
+  OUTBOUND
 }
